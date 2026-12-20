@@ -1,0 +1,26 @@
+{
+  "qwerty": [
+    "`1234567890-=",
+    "qwertyuiop[]\\",
+    "asdfghjkl;'",
+    "zxcvbnm,./"
+  ],
+  "colemak": [
+    "`1234567890-=",
+    "qwfpgjluy;[]\\",
+    "arstdhneio'",
+    "zxcvbkm,./"
+  ],
+  "dvorak": [
+    "`1234567890-=",
+    "',.pyfgcrl/=\\",
+    "aoeuidhtns-",
+    ";qjkxbmwvz"
+  ],
+  "workman": [
+    "`1234567890-=",
+    "qdrwbjfup;[]\\",
+    "ashtgyneoi'",
+    "zxmcvkl,./"
+  ]
+}

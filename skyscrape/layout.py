@@ -1,185 +1,189 @@
+"""Layout model, JSON + visual-text parsing, validation.
+
+A layout is 4 rows (number, top, home, bottom) of ANSI keys. Each key has
+a ``base`` legend and an optional ``shift`` legend (derived when omitted).
+"""
+from __future__ import annotations
+
 import json
-import os
+from dataclasses import dataclass, field
+from pathlib import Path
 
-DEFAULT_QWERTY = {
-    "name": "Qwerty",
-    "author": "Christopher Latham Sholes",
-    "description": "The standard keyboard layout designed for typewriters in the 1870s.",
-    "layers": {
-        "normal": [
-            ["`", "1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "-", "="],
-            ["q", "w", "e", "r", "t", "y", "u", "i", "o", "p", "[", "]", "\\"],
-            ["a", "s", "d", "f", "g", "h", "j", "k", "l", ";", "'"],
-            ["z", "x", "c", "v", "b", "n", "m", ",", ".", "/"]
-        ],
-        "shift": [
-            ["~", "!", "@", "#", "$", "%", "^", "&", "*", "(", ")", "_", "+"],
-            ["Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P", "{", "}", "|"],
-            ["A", "S", "D", "F", "G", "H", "J", "K", "L", ":", "\""],
-            ["Z", "X", "C", "V", "B", "N", "M", "<", ">", "?"]
-        ]
-    }
+ROW_LENGTHS = (13, 13, 11, 10)
+ROW_NAMES = ("number", "top", "home", "bottom")
+
+SHIFT_MAP = {
+    "`": "~", "1": "!", "2": "@", "3": "#", "4": "$", "5": "%",
+    "6": "^", "7": "&", "8": "*", "9": "(", "0": ")", "-": "_",
+    "=": "+", "[": "{", "]": "}", "\\": "|", ";": ":", "'": '"',
+    ",": "<", ".": ">", "/": "?",
 }
 
-DEFAULT_COLEMAK = {
-    "name": "Colemak",
-    "author": "Shai Coleman",
-    "description": "A modern, ergonomic layout designed for English typing, keeping Qwerty's ZXCV keys intact.",
-    "layers": {
-        "normal": [
-            ["`", "1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "-", "="],
-            ["q", "w", "f", "p", "g", "j", "l", "u", "y", ";", "[", "]", "\\"],
-            ["a", "r", "s", "t", "d", "h", "n", "e", "i", "o", "'"],
-            ["z", "x", "c", "v", "b", "k", "m", ",", ".", "/"]
-        ],
-        "shift": [
-            ["~", "!", "@", "#", "$", "%", "^", "&", "*", "(", ")", "_", "+"],
-            ["Q", "W", "F", "P", "G", "J", "L", "U", "Y", ":", "{", "}", "|"],
-            ["A", "R", "S", "T", "D", "H", "N", "E", "I", "O", "\""],
-            ["Z", "X", "C", "V", "B", "K", "M", "<", ">", "?"]
-        ]
-    }
-}
 
-DEFAULT_DVORAK = {
-    "name": "Dvorak",
-    "author": "August Dvorak",
-    "description": "An ergonomic layout designed to reduce finger travel and fatigue by placing common keys on the home row.",
-    "layers": {
-        "normal": [
-            ["`", "1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "[", "]"],
-            ["'", ",", ".", "p", "y", "f", "g", "c", "r", "l", "/", "=", "\\"],
-            ["a", "o", "e", "u", "i", "d", "h", "t", "n", "s", "-"],
-            [";", "q", "j", "k", "x", "b", "m", "w", "v", "z"]
-        ],
-        "shift": [
-            ["~", "!", "@", "#", "$", "%", "^", "&", "*", "(", ")", "{", "}"],
-            ["\"", "<", ">", "P", "Y", "F", "G", "C", "R", "L", "?", "+", "|"],
-            ["A", "O", "E", "U", "I", "D", "H", "T", "N", "S", "_"],
-            [":", "Q", "J", "K", "X", "B", "M", "W", "V", "Z"]
-        ]
-    }
-}
+class LayoutError(ValueError):
+    """Raised when a layout file cannot be parsed or is invalid."""
 
-class KeyboardLayout:
-    def __init__(self, name="Custom", author="Anonymous", description="", layers=None):
-        self.name = name
-        self.author = author
-        self.description = description
-        self.layers = layers or {"normal": [], "shift": []}
+
+def default_shift(base: str) -> str:
+    if len(base) == 1 and base.isalpha():
+        return base.upper()
+    return SHIFT_MAP.get(base, base)
+
+
+@dataclass(frozen=True)
+class Key:
+    base: str
+    shift: str = ""
+
+    def __post_init__(self):
+        if not self.base:
+            raise LayoutError("key with empty base legend")
+        if not self.shift:
+            object.__setattr__(self, "shift", default_shift(self.base))
 
     @classmethod
-    def load_from_dict(cls, data):
-        name = data.get("name", "Custom")
-        author = data.get("author", "Anonymous")
-        description = data.get("description", "")
-        layers = data.get("layers", {"normal": [], "shift": []})
-        return cls(name=name, author=author, description=description, layers=layers)
+    def from_value(cls, value) -> "Key":
+        if isinstance(value, str):
+            return cls(value)
+        if isinstance(value, (list, tuple)):
+            if len(value) == 1:
+                return cls(value[0])
+            if len(value) == 2:
+                return cls(value[0], value[1])
+            raise LayoutError(f"key list must have 1-2 items: {value!r}")
+        if isinstance(value, dict):
+            if "base" not in value:
+                raise LayoutError(f"key object missing 'base': {value!r}")
+            return cls(str(value["base"]), str(value.get("shift", "")))
+        raise LayoutError(f"unsupported key value: {value!r}")
+
+    def to_dict(self) -> dict:
+        return {"base": self.base, "shift": self.shift}
+
+
+@dataclass
+class Layout:
+    name: str
+    rows: list  # list[list[Key]]
+    author: str = ""
+    description: str = ""
+
+    def __post_init__(self):
+        if len(self.rows) != 4:
+            raise LayoutError(
+                f"layout {self.name!r} must have 4 rows, got {len(self.rows)}")
+        for i, (row, expected) in enumerate(zip(self.rows, ROW_LENGTHS)):
+            if len(row) != expected:
+                raise LayoutError(
+                    f"row {ROW_NAMES[i]} must have {expected} keys, "
+                    f"got {len(row)}")
+
+    # -- construction -----------------------------------------------------
+    @classmethod
+    def from_rows(cls, name, row_strings, author="", description=""):
+        """Build from 4 strings of base legends, e.g. 'qwertyuiop[]\\\\'."""
+        rows = [[Key(ch) for ch in row] for row in row_strings]
+        return cls(name, rows, author, description)
 
     @classmethod
-    def load_from_json(cls, filepath):
-        with open(filepath, "r", encoding="utf-8") as f:
-            data = json.load(f)
-        return cls.load_from_dict(data)
+    def from_dict(cls, data: dict) -> "Layout":
+        if not isinstance(data, dict) or "rows" not in data:
+            raise LayoutError("layout JSON must be an object with 'rows'")
+        rows = [[Key.from_value(v) for v in row] for row in data["rows"]]
+        return cls(
+            name=str(data.get("name", "Untitled")),
+            rows=rows,
+            author=str(data.get("author", "")),
+            description=str(data.get("description", "")),
+        )
 
-    @classmethod
-    def load_from_text(cls, text):
-        """
-        Parses layout from a simple text diagram format:
-        Name: MyLayout
-        Author: Me
-        Description: A custom layout
-
-        Normal:
-        ` 1 2 3 4 5 6 7 8 9 0 - =
-        q w e r t y u i o p [ ] \
-        a s d f g h j k l ; '
-        z x c v b n m , . /
-
-        Shift:
-        ~ ! @ # $ % ^ & * ( ) _ +
-        Q W E R T Y U I O P { } |
-        A S D F G H J K L : "
-        Z X C V B N M < > ?
-        """
-        lines = text.strip().split("\n")
-        name = "Custom"
-        author = "Anonymous"
-        description = ""
-        layers = {"normal": [], "shift": []}
-
-        current_layer = None
-
-        for line in lines:
-            line_str = line.strip()
-            if not line_str:
-                continue
-
-            if line_str.lower().startswith("name:"):
-                name = line_str[5:].strip()
-            elif line_str.lower().startswith("author:"):
-                author = line_str[7:].strip()
-            elif line_str.lower().startswith("description:"):
-                description = line_str[12:].strip()
-            elif line_str.lower().startswith("normal:") or line_str.lower() == "normal":
-                current_layer = "normal"
-            elif line_str.lower().startswith("shift:") or line_str.lower() == "shift":
-                current_layer = "shift"
-            elif current_layer is not None:
-                # Parse keys on this row. Handle double characters or spaces.
-                # Usually keys are single characters separated by spaces or tabs.
-                # To support spaces as actual values, we splits, but if someone types standard keys, they are spaced.
-                # A simple split by space works wonderfully!
-                row_keys = line_str.split()
-                layers[current_layer].append(row_keys)
-
-        return cls(name=name, author=author, description=description, layers=layers)
-
-    @classmethod
-    def load_from_file(cls, filepath):
-        _, ext = os.path.splitext(filepath.lower())
-        if ext == ".json":
-            return cls.load_from_json(filepath)
-        else:
-            with open(filepath, "r", encoding="utf-8") as f:
-                content = f.read()
-            # Try parsing as JSON first, if failing parse as text diagram
-            try:
-                data = json.loads(content)
-                return cls.load_from_dict(data)
-            except json.JSONDecodeError:
-                return cls.load_from_text(content)
-
-    def to_dict(self):
+    def to_dict(self) -> dict:
         return {
             "name": self.name,
             "author": self.author,
             "description": self.description,
-            "layers": self.layers
+            "rows": [[k.to_dict() for k in row] for row in self.rows],
         }
 
-    def to_json(self, filepath):
-        with open(filepath, "w", encoding="utf-8") as f:
-            json.dump(self.to_dict(), f, indent=2)
+    def to_json(self, indent=2) -> str:
+        return json.dumps(self.to_dict(), indent=indent, ensure_ascii=False)
 
-    def to_text_diagram(self):
-        output = []
-        output.append(f"Name: {self.name}")
-        output.append(f"Author: {self.author}")
-        if self.description:
-            output.append(f"Description: {self.description}")
-        output.append("")
+    # -- queries ----------------------------------------------------------
+    def keys(self):
+        """Yield (row_index, col_index, Key)."""
+        for r, row in enumerate(self.rows):
+            for c, key in enumerate(row):
+                yield r, c, key
 
-        for layer_name in ["normal", "shift"]:
-            output.append(f"{layer_name.capitalize()}:")
-            for row in self.layers.get(layer_name, []):
-                output.append(" " + " ".join(row))
-            output.append("")
+    def find(self, legend: str):
+        """Return (row, col) of the key producing legend, or None."""
+        for r, c, key in self.keys():
+            if key.base == legend or key.shift == legend:
+                return r, c
+        return None
 
-        return "\n".join(output)
+    def base_string(self, row: int) -> str:
+        return "".join(k.base for k in self.rows[row])
 
-    def get_key(self, layer, row_idx, col_idx):
+    def validate(self) -> list:
+        """Return human-readable warnings (duplicates, missing letters)."""
+        warnings = []
+        seen = {}
+        for r, c, key in self.keys():
+            # Dvorak legitimately repeats - and = across rows; only
+            # warn about duplicated letters/digits.
+            if key.base in seen and key.base.isalnum():
+                warnings.append(
+                    f"duplicate key {key.base!r} at {ROW_NAMES[r]}[{c}] "
+                    f"(first at {seen[key.base]})")
+            else:
+                seen[key.base] = f"{ROW_NAMES[r]}[{c}]"
+        import string
+        missing = [ch for ch in string.ascii_lowercase if ch not in seen]
+        if missing:
+            warnings.append("missing letters: " + " ".join(missing))
+        return warnings
+
+
+def parse_visual(text: str, name: str = "Untitled") -> Layout:
+    """Parse the visual text format.
+
+    One row per line, keys separated by spaces. A token is ``base`` or
+    ``base/shift`` (e.g. ``1/!``). Lines starting with ``#`` are comments;
+    ``# name: Foo`` sets the layout name.
+    """
+    rows = []
+    for line in text.splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        if line.startswith("#"):
+            if line.lower().startswith("# name:"):
+                name = line.split(":", 1)[1].strip() or name
+            continue
+        row = []
+        for token in line.split():
+            if "/" in token and len(token) >= 3 and token != "/":
+                base, shift = token.split("/", 1)
+                row.append(Key(base, shift))
+            else:
+                row.append(Key(token))
+        rows.append(row)
+    if not rows:
+        raise LayoutError("no layout rows found in visual text")
+    return Layout(name, rows)
+
+
+def load_layout(path) -> Layout:
+    """Load a layout from a .json or .txt (visual) file."""
+    p = Path(path)
+    if not p.exists():
+        raise LayoutError(f"layout file not found: {path}")
+    text = p.read_text(encoding="utf-8")
+    if p.suffix.lower() == ".json":
         try:
-            return self.layers[layer][row_idx][col_idx]
-        except (IndexError, KeyError):
-            return None
+            data = json.loads(text)
+        except json.JSONDecodeError as exc:
+            raise LayoutError(f"invalid JSON in {path}: {exc}") from exc
+        return Layout.from_dict(data)
+    return parse_visual(text, name=p.stem)

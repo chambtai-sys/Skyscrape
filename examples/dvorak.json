@@ -1,0 +1,203 @@
+{
+  "name": "Dvorak",
+  "author": "",
+  "description": "August Dvorak's 1936 home-row-focused layout.",
+  "rows": [
+    [
+      {
+        "base": "`",
+        "shift": "~"
+      },
+      {
+        "base": "1",
+        "shift": "!"
+      },
+      {
+        "base": "2",
+        "shift": "@"
+      },
+      {
+        "base": "3",
+        "shift": "#"
+      },
+      {
+        "base": "4",
+        "shift": "$"
+      },
+      {
+        "base": "5",
+        "shift": "%"
+      },
+      {
+        "base": "6",
+        "shift": "^"
+      },
+      {
+        "base": "7",
+        "shift": "&"
+      },
+      {
+        "base": "8",
+        "shift": "*"
+      },
+      {
+        "base": "9",
+        "shift": "("
+      },
+      {
+        "base": "0",
+        "shift": ")"
+      },
+      {
+        "base": "-",
+        "shift": "_"
+      },
+      {
+        "base": "=",
+        "shift": "+"
+      }
+    ],
+    [
+      {
+        "base": "'",
+        "shift": "\""
+      },
+      {
+        "base": ",",
+        "shift": "<"
+      },
+      {
+        "base": ".",
+        "shift": ">"
+      },
+      {
+        "base": "p",
+        "shift": "P"
+      },
+      {
+        "base": "y",
+        "shift": "Y"
+      },
+      {
+        "base": "f",
+        "shift": "F"
+      },
+      {
+        "base": "g",
+        "shift": "G"
+      },
+      {
+        "base": "c",
+        "shift": "C"
+      },
+      {
+        "base": "r",
+        "shift": "R"
+      },
+      {
+        "base": "l",
+        "shift": "L"
+      },
+      {
+        "base": "/",
+        "shift": "?"
+      },
+      {
+        "base": "=",
+        "shift": "+"
+      },
+      {
+        "base": "\\",
+        "shift": "|"
+      }
+    ],
+    [
+      {
+        "base": "a",
+        "shift": "A"
+      },
+      {
+        "base": "o",
+        "shift": "O"
+      },
+      {
+        "base": "e",
+        "shift": "E"
+      },
+      {
+        "base": "u",
+        "shift": "U"
+      },
+      {
+        "base": "i",
+        "shift": "I"
+      },
+      {
+        "base": "d",
+        "shift": "D"
+      },
+      {
+        "base": "h",
+        "shift": "H"
+      },
+      {
+        "base": "t",
+        "shift": "T"
+      },
+      {
+        "base": "n",
+        "shift": "N"
+      },
+      {
+        "base": "s",
+        "shift": "S"
+      },
+      {
+        "base": "-",
+        "shift": "_"
+      }
+    ],
+    [
+      {
+        "base": ";",
+        "shift": ":"
+      },
+      {
+        "base": "q",
+        "shift": "Q"
+      },
+      {
+        "base": "j",
+        "shift": "J"
+      },
+      {
+        "base": "k",
+        "shift": "K"
+      },
+      {
+        "base": "x",
+        "shift": "X"
+      },
+      {
+        "base": "b",
+        "shift": "B"
+      },
+      {
+        "base": "m",
+        "shift": "M"
+      },
+      {
+        "base": "w",
+        "shift": "W"
+      },
+      {
+        "base": "v",
+        "shift": "V"
+      },
+      {
+        "base": "z",
+        "shift": "Z"
+      }
+    ]
+  ]
+}

@@ -1,117 +1,132 @@
-# Skyscrape (Beta)
+# Skyscrape
 
 ```text
-     _______. __   ___  ____  _______.  ______ .______          ___      .______    _______
-    /       ||  | /  /  \   \/       / /      ||   _  \        /   \     |   _  \  |   ____|
-   |   (----`|  |/  /    \   \   (----`|  ,----'|  |_)  |      /  ^  \    |  |_)  | |  |__
-    \   \    |     (      \   \   \    |  |     |      /      /  /_\  \   |   ___/  |   __|
-.----)   |   |  |\  \ .----)   |   |   |  `----.|  |\  \----./  _____  \  |  |      |  |____
-|_______/    |__| \__\|_______/ \___/   \______|| _| `._____/__/     \__\ | _|      |_______|
-
-                       ========================================
-                       *          SKYSCAPE KEYBOARD           *
-                       *             BETA v0.1.0              *
-                       ========================================
+               ╷               ╷
+              ▄▄▄             ▄▄▄
+      ▄▄▄     █░█     ▄▄▄     █░█
+      █░█ ▄▄▄ █░█ ▄▄▄ █░█     █░█ ▄▄▄
+  ▄▄▄ █░█ █░█ █░█ █░█ █░█ ▄▄▄ █░█ █░█
+  █░█ █░█ █░█ █░█ █░█ █░█ █░█ █░█ █░█
+  ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
+┌───┬───┬───┬───┬───┬───┬───┬───┬───┐
+│ S │ K │ Y │ S │ C │ R │ A │ P │ E │
+└───┴───┴───┴───┴───┴───┴───┴───┴───┘
+   design your keyboard like a skyline
 ```
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Python Version](https://img.shields.io/badge/Python-3.8+-blue.svg)](https://www.python.org/)
+**Skyscrape 2.0.0 — stable, out of beta 🎉**
 
-**Skyscrape** is a powerful, user-friendly CLI tool for designing, visualizing, analyzing, and compiling the keyboard layouts of your dreams. Whether you're an ergonomics enthusiast, a modern layouts researcher, or a firmware engineer wanting custom configurations for QMK or KMonad, Skyscrape gives you the ultimate workspace to build high-performance keyboard maps.
+A keyboard layout designer that lives in your terminal. View layouts as
+ASCII keycaps, measure their ergonomics, and compile them for Linux,
+macOS, QMK keyboards and Windows — from one layout file.
 
----
+Skyscrape 2.0 **merges the two original projects into this one repo**:
 
-## 🚀 Features
+- 🐍 **Python edition** (this folder) — CLI designer, analyzer, compilers
+- 🪟 **PowerShell edition** ([`powershell/`](powershell/)) — interactive
+  console editor with Base/Shift/AltGr layers, registry remapping and
+  silent export. It used to live in the separate *Skyscrape-for-PowerShell*
+  repo, which now just points here.
 
-- **Multi-Format Input**: Define your keyboard layouts using clean, structured JSON or simple, lightweight visual text files.
-- **Beautiful ASCII Previews**: Render layouts directly in your terminal in physical keyboard outlines (ANSI) including shift/unshift legends.
-- **Advanced Ergonomics Metrics**:
-  - **Average Finger Effort**: Distance/weight metrics based on modern ergonomic research.
-  - **Same-Finger Bigrams (SFBs)**: Calculates percentage of consecutive keys typed using the same finger over standard corpora.
-  - **Hand Balance & Row Distribution**: Visualizes percentages of typing load on Left/Right hands and Home/Top/Bottom/Number rows.
-- **Target Compilers**: Export your custom creations instantly into multiple OS mappings and keyboard firmware configurations:
-  - 🐧 **Linux XKB**: Standard alphanumeric symbols configs.
-  - 💻 **KMonad (`.kbd`)**: Cross-platform advanced keyboard daemon mapping.
-  - 🍎 **macOS `.keylayout` XML**: Standard system layouts bundle.
-  - ⌨️ **QMK Firmware JSON**: Standard keyboard configuration file format.
+![Skyscrape view colemak](docs/screenshots/view-colemak.png)
 
----
+## Quick start (Python)
 
-## 🛠️ Installation
-
-Clone the repository and install it using Python:
+Requires Python 3.10+, zero dependencies.
 
 ```bash
-git clone https://github.com/Perseu/skyscrape.git
-cd skyscrape
-pip install .
+git clone https://github.com/chambtai-sys/Skyscrape
+cd Skyscrape
+python3 -m skyscrape presets
+python3 -m skyscrape view colemak
+python3 -m skyscrape analyze colemak
+python3 -m skyscrape compare qwerty colemak
 ```
 
----
+Or install the `skyscrape` command: `pip install .`
 
-## 📖 Command Line Usage
+## Commands
 
-Once installed, use the `skyscrape` command from anywhere, or invoke via python module run:
+| Command | What it does |
+|---|---|
+| `skyscrape presets` | List QWERTY, Colemak, Dvorak, Workman |
+| `skyscrape view <layout>` | ASCII keyboard (`--layer base\|shift\|both`, `--ansi`, `--banner`) |
+| `skyscrape analyze <layout>` | Effort/char, same-finger bigrams, hand balance, row distribution |
+| `skyscrape compare <a> <b>` | Side-by-side ergonomics table |
+| `skyscrape init <name> --from colemak` | Start your own layout JSON |
+| `skyscrape compile <layout> -f <format>` | Compile to a target format |
+
+`<layout>` is a preset name or a `.json` / `.txt` layout file
+(see [Layout Format](docs/wiki/Layout-Format.md)).
+
+## Compile matrix
+
+| Format | Target | Notes |
+|---|---|---|
+| `xkb` | Linux XKB symbols | Drop into `/usr/share/X11/xkb/symbols/` |
+| `kmonad` | KMonad `.kbd` | Set your device path in `defcfg` |
+| `keylayout` | macOS `.keylayout` | Install in `~/Library/Keyboard Layouts/` |
+| `qmk` | QMK keymap JSON | ANSI layout, adapt to your board |
+| `reg` | Windows Scancode Map | Import as admin, reboot; remaps vs QWERTY |
+| `klc` | MSKLC source | Build with Microsoft Keyboard Layout Creator |
+| `json` | Skyscrape layout JSON | Round-trip / sharing |
 
 ```bash
-python -m skyscrape.cli [command]
+python3 -m skyscrape compile colemak -f xkb -o colemak.xkb
+python3 -m skyscrape compile examples/workman.json -f reg -o workman.reg
 ```
 
-### 1. View Layout
-Render custom layouts or built-in presets (Qwerty, Colemak, Dvorak):
+## PowerShell edition
+
+Windows PowerShell 5.1 or PowerShell 7:
+
+```powershell
+cd powershell
+.\Skyscrape.ps1                                  # interactive editor
+.\Skyscrape.ps1 -Preset colemak -ExportFormat reg -OutPath colemak.reg
+.\Skyscrape.ps1 -Preset workman -ApplyRegistry   # admin + reboot
+```
+
+Editor commands: `show`, `layer base|shift|altgr`, `preset <name>`,
+`remap <at> <new>`, `swap <a> <b>`, `export reg|klc|ps1|json <path>`,
+`apply`, `quit`. Presets are shared with the Python edition via
+`powershell/presets.json` (cross-checked by the test suite).
+
+## Ergonomics model
+
+`analyze` scores a layout against a bundled English corpus (or your own
+with `--corpus file.txt`): mean finger effort (row × finger weights,
+shift penalty), same-finger bigram %, hand balance and row distribution.
+It is a simplified model for *comparing* layouts, not a medical claim.
+On the bundled corpus Colemak beats QWERTY on effort, same-finger
+bigrams and home-row usage:
+
+![Skyscrape compare](docs/screenshots/analyze-compare.png)
+
+## Honest limits
+
+- ANSI boards only (47 keys, 4 rows); no ISO/JIS, no split/ergo geometry.
+- The Windows `.reg` scancode map remaps whole keys vs QWERTY and needs
+  administrator rights + reboot; `.klc` needs MSKLC to build an installer.
+- Ergonomics weights are a documented heuristic, not lab data.
+- The PowerShell `.ps1` export is a text-translation emulator helper,
+  not a system-wide keyboard hook.
+
+## Tests
+
 ```bash
-skyscrape view --preset colemak
+python3 -m unittest discover -s tests   # 37 tests
+pwsh -File powershell/Skyscrape.Tests.ps1
 ```
 
-### 2. Analyze Ergonomics
-Calculate movement metrics and Same-Finger Bigram (SFB) rates against a standard English corpus:
-```bash
-skyscrape analyze --preset colemak
-```
+## Credits
 
-### 3. Initialize Custom Layout Template
-Generate a JSON template file to build your own layout:
-```bash
-skyscrape init "My Dream Layout" --type colemak
-```
+Skyscrape began as two beta projects built by Perseu with
+[Jules](https://jules.google) (Google Labs' coding agent). Version 2.0.0
+merges them into one stable release as part of **Project P.J — Peace,
+Jules 🖐😌**, PawOps' revival of Jules-era projects. Peace, Jules —
+the skyline stands. 🏙️
 
-### 4. Compile layout to target platforms
-Compile your layout JSON to Linux, macOS, QMK, and KMonad configurations:
-```bash
-skyscrape compile my_dream_layout.json --format all --output-dir dist/
-```
+## License
 
----
-
-## 📂 Layout Specification Format
-
-Skyscrape layouts are simple to edit. Here is an example of the visual text specification:
-
-```text
-Name: Minimalist Layout
-Author: Jane Doe
-Description: A highly ergonomic layout with ZXCV placement preserved.
-
-Normal:
- ` 1 2 3 4 5 6 7 8 9 0 - =
- q w f p g j l u y ; [ ] \
- a r s t d h n e i o '
- z x c v b k m , . /
-
-Shift:
- ~ ! @ # $ % ^ & * ( ) _ +
- Q W F P G J L U Y : { } |
- A R S T D H N E I O "
- Z X C V B K M < > ?
-```
-
-To view or analyze this visual format directly, just run:
-```bash
-skyscrape view minimalist_layout.txt
-```
-
----
-
-## 📄 License
-
-This project is licensed under the **MIT License**. See the [LICENSE](LICENSE) file for more information. Copyright © 2026 Perseu.
+[MIT](LICENSE)

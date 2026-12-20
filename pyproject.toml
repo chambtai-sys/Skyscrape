@@ -1,20 +1,20 @@
 [build-system]
-requires = ["setuptools>=61.0.0", "wheel"]
+requires = ["setuptools>=61"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "skyscrape"
-version = "0.1.0-beta"
-description = "Skyscrape: Create and analyze incredible custom keyboard layouts of your dreams"
+version = "2.0.0"
+description = "Design your keyboard like a skyline: view, analyze and compile keyboard layouts."
 readme = "README.md"
-requires-python = ">=3.8"
+requires-python = ">=3.10"
 license = { text = "MIT" }
-classifiers = [
-    "Programming Language :: Python :: 3",
-    "License :: OSI Approved :: MIT License",
-    "Operating System :: OS Independent",
-]
+authors = [{ name = "Perseu" }]
+keywords = ["keyboard", "layout", "colemak", "dvorak", "xkb", "qmk", "kmonad"]
 dependencies = []
 
 [project.scripts]
 skyscrape = "skyscrape.cli:main"
+
+[tool.setuptools]
+packages = ["skyscrape"]
