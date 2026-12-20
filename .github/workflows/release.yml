@@ -1,0 +1,36 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing release tag to attach the zip to"
+        required: true
+        default: "v2.0.0"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build release zip
+        run: |
+          TAG="${{ github.event.inputs.tag || github.ref_name }}"
+          VERSION="${TAG#v}"
+          zip -r "skyscrape-v${VERSION}.zip" \
+            skyscrape powershell examples docs/wiki \
+            README.md CHANGELOG.md LICENSE pyproject.toml \
+            -x "*/__pycache__/*"
+          ls -lh "skyscrape-v${VERSION}.zip"
+      - name: Attach zip to release (idempotent)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${{ github.event.inputs.tag || github.ref_name }}"
+          VERSION="${TAG#v}"
+          gh release upload "$TAG" "skyscrape-v${VERSION}.zip" --clobber
