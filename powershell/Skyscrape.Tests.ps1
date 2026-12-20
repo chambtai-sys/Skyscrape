@@ -18,7 +18,7 @@ function Assert-Equal($Actual, $Expected, [string]$Name) {
 }
 
 Assert-Equal (Get-SkyscrapeVersion) '2.0.0' 'version is 2.0.0'
-Assert-True ((Get-SkyscrapeLogo) -match 'S \| K \| Y') 'logo spells SKYSCRAPE in keycaps'
+Assert-True ((Get-SkyscrapeLogo) -match 'S │ K │ Y │ S │ C │ R │ A │ P │ E') 'logo spells SKYSCRAPE in keycaps'
 
 $names = Get-SkyscrapePresetNames
 foreach ($expected in @('qwerty','colemak','dvorak','workman')) {
