@@ -30,6 +30,12 @@ Skyscrape 2.0 **merges the two original projects into this one repo**:
 
 ![Skyscrape view colemak](docs/screenshots/view-colemak.png)
 
+## Trailer
+
+[![Watch the trailer](docs/trailer-poster.jpg)](docs/trailer.mp4)
+
+*Click the poster to watch — 29 seconds — rescues #6+#7, design your keyboard. Peace, Jules.*
+
 ## Quick start (Python)
 
 Requires Python 3.10+, zero dependencies.
